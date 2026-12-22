@@ -38,40 +38,40 @@ class PidControlNode(Node):
             10
         )
         # publishing
-        self.allocated_wrench_pub = self.create_publisher(
+        self.desired_wrench_pub = self.create_publisher(
             Wrench,
-            'rov/allocated_wrench',
+            'rov/desired_wrench',
             10
         )
 
         self.get_logger().info('PID controller initialized updated with depth and imu and current mode modifying the wrench')
 
     def target_wrench_callback(self,msg:Wrench):
-        allocated_wrench = Wrench()
+        desired_wrench = Wrench()
         if self.current_mode == "MANUAL":
-            allocated_wrench = msg # wrench is passed as it is
+            desired_wrench = msg # wrench is passed as it is
         elif self.current_mode == "DEPTH_HOLD":
             current_depth = self.current_depth
             target_depth = self.target_depth
-            allocated_wrench.force.x = msg.force.x
-            allocated_wrench.force.y = msg.force.y
-            allocated_wrench.torque.x = msg.torque.x
-            allocated_wrench.torque.y = msg.torque.y
-            allocated_wrench.torque.z = msg.torque.z
+            desired_wrench.force.x = msg.force.x
+            desired_wrench.force.y = msg.force.y
+            desired_wrench.torque.x = msg.torque.x
+            desired_wrench.torque.y = msg.torque.y
+            desired_wrench.torque.z = msg.torque.z
             # Pid controler for only the depth would be here
-            allocated_wrench.force.z = 0.0 # its value will depend on the current and target depth
+            desired_wrench.force.z = 0.0 # its value will depend on the current and target depth
         elif self.current_mode == "IMU":
             current_depth = self.current_depth
             target_depth = self.target_depth
             current_imu = self.current_imu
             # Pid controler code would be here
-            allocated_wrench.force.x = msg.force.x
-            allocated_wrench.force.y = msg.force.y
-            allocated_wrench.force.z = msg.force.z
-            allocated_wrench.torque.x = msg.torque.x
-            allocated_wrench.torque.y = msg.torque.y
-            allocated_wrench.torque.z = msg.torque.z
-        self.allocated_wrench_pub.publish(allocated_wrench)
+            desired_wrench.force.x = msg.force.x
+            desired_wrench.force.y = msg.force.y
+            desired_wrench.force.z = msg.force.z
+            desired_wrench.torque.x = msg.torque.x
+            desired_wrench.torque.y = msg.torque.y
+            desired_wrench.torque.z = msg.torque.z
+        self.desired_wrench_pub.publish(desired_wrench)
     def current_depth_callback(self,msg:Float32):
         self.current_depth = msg.data
     def current_imu_callback(self,msg:Imu):
